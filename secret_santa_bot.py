@@ -1,6 +1,7 @@
 import os
 import random
 import logging
+from html import escape
 from typing import Dict, List, Set
 from dotenv import load_dotenv
 from telegram import Update
@@ -113,25 +114,25 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         name = update.effective_user.first_name or "there"
         
         welcome_text = (
-            f"Hi {name}! 🎄\n\n"
-            "MaNYGA (Make New Year Great Again) is back. We're doing Secret Santa again this year.\n\n"
+            f"Hi, {escape(name, quote=False)}! 🎄\n\n"
+            "<b>MaNYGA is back!</b>\n\nWe're doing Secret Santa again this year.\n\n"
             "Everyone buys one gift and gets one in return. Kids can join too, even without Telegram. I'll send you your person's name privately once we've drawn names.\n\n"
-            "/im_in — Join in\n"
-            "/add_small_human — Add a kid\n"
-            "/who_are_we — See who's in\n"
-            "/make_it_random — Draw names (admin only)\n"
-            "/my_mission — Find out who you're buying for\n"
-            "/help — All the commands\n\n"
-            "Budget: up to ₪150.\n"
-            "Keep your person's name a secret until we exchange gifts.\n"
-            "Happy 2027!"
+            "🎅🤶 /im_in — Join in\n"
+            "🧸 /add_small_human — Add a kid\n"
+            "👀 /who_are_we — See who's in\n"
+            "🎲 /make_it_random — Draw names (admin only)\n"
+            "🎁 /my_mission — Find out who you're buying for\n"
+            "💬 /help — All the commands\n\n"
+            "💸 Budget: up to ₪150.\n"
+            "🤫 Keep your person's name a secret until we exchange gifts.\n"
+            "Happy 2027! 🥂"
         )
         
-        await update.message.reply_text(welcome_text)
+        await update.message.reply_text(welcome_text, parse_mode='HTML')
     except Exception as e:
         logger.error(f"Error in start command: {e}", exc_info=True)
         try:
-            await update.message.reply_text("Something went wrong. Please try again.")
+            await update.message.reply_text("❌ Something went wrong. Please try again.")
         except:
             pass
 
@@ -143,24 +144,24 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
         if data.assigned:
             await update.message.reply_text(
-                "We've already drawn names, so registration is closed."
+                "🔒 We've already drawn names, so registration is closed."
             )
             return ConversationHandler.END
         
         if user_id in data.adults:
             await update.message.reply_text(
-                f"You're already on the list as {data.get_adult_name(user_id)}."
+                f"✅ You're already on the list as {data.get_adult_name(user_id)}."
             )
             return ConversationHandler.END
         
         await update.message.reply_text(
-            "What name should we put on the list? A first name or nickname is fine."
+            "🎅🤶 What name should we put on the list? A first name or nickname is fine."
         )
         return REGISTERING_ADULT
     except Exception as e:
         logger.error(f"Error in register command: {e}", exc_info=True)
         try:
-            await update.message.reply_text("Something went wrong. Please try again.")
+            await update.message.reply_text("❌ Something went wrong. Please try again.")
         except:
             pass
         return ConversationHandler.END
@@ -182,14 +183,14 @@ async def register_adult_name(update: Update, context: ContextTypes.DEFAULT_TYPE
         context.user_data['adult_name'] = name
         
         await update.message.reply_text(
-            "Any gift ideas for your Santa? Tell them a little about what you like, or name something you've had your eye on.\n"
+            "🎁 Any gift ideas for your Santa? Tell them a little about what you like, or name something you've had your eye on.\n"
             "Happy with a surprise? Just say so."
         )
         return ASKING_RECOMMENDATIONS
     except Exception as e:
         logger.error(f"Error in register_adult_name: {e}", exc_info=True)
         try:
-            await update.message.reply_text("Something went wrong. Please try /im_in again.")
+            await update.message.reply_text("❌ Something went wrong. Please try /im_in again.")
         except:
             pass
         return ConversationHandler.END
@@ -204,7 +205,7 @@ async def process_recommendations(update: Update, context: ContextTypes.DEFAULT_
         
         if not name:
             await update.message.reply_text(
-                "Something went wrong. Please try /im_in again."
+                "❌ Something went wrong. Please try /im_in again."
             )
             return ConversationHandler.END
         
@@ -212,8 +213,8 @@ async def process_recommendations(update: Update, context: ContextTypes.DEFAULT_
         data.add_adult(user_id, name, recommendations)
         
         await update.message.reply_text(
-            f"You're in, {name}! 🎄\n"
-            f"Adults: {len(data.adults)} · Kids: {len(data.children)}"
+            f"🎉 You're in, {name}!\n"
+            f"🎅🤶 Adults: {len(data.adults)} · 🧸 Kids: {len(data.children)}"
         )
         
         # Очищаем временные данные
@@ -223,7 +224,7 @@ async def process_recommendations(update: Update, context: ContextTypes.DEFAULT_
     except Exception as e:
         logger.error(f"Error in process_recommendations: {e}", exc_info=True)
         try:
-            await update.message.reply_text("Something went wrong. Please try /im_in again.")
+            await update.message.reply_text("❌ Something went wrong. Please try /im_in again.")
         except:
             pass
         return ConversationHandler.END
@@ -237,19 +238,19 @@ async def add_child_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
         if data.assigned:
             await update.message.reply_text(
-                "We've already drawn names, so it's too late to add anyone."
+                "🔒 We've already drawn names, so it's too late to add anyone."
             )
             return ConversationHandler.END
         
         await update.message.reply_text(
-            "What's the kid's name?"
+            "🧸 What's the kid's name?"
         )
         logger.info(f"User {user_id} is now in REGISTERING_CHILD state")
         return REGISTERING_CHILD
     except Exception as e:
         logger.error(f"Error in add_child_start: {e}", exc_info=True)
         try:
-            await update.message.reply_text("Something went wrong. Please try again.")
+            await update.message.reply_text("❌ Something went wrong. Please try again.")
         except:
             pass
         return ConversationHandler.END
@@ -272,7 +273,7 @@ async def register_child_name(update: Update, context: ContextTypes.DEFAULT_TYPE
         context.user_data['child_name'] = name
         
         await update.message.reply_text(
-            "What would they love to get?\n"
+            "🎁 What would they love to get?\n"
             "What are they into at the moment? Anything they'd particularly like? 'Surprise me' is fine too."
         )
         logger.info(f"User {user_id} is now in ASKING_CHILD_RECOMMENDATIONS state")
@@ -280,7 +281,7 @@ async def register_child_name(update: Update, context: ContextTypes.DEFAULT_TYPE
     except Exception as e:
         logger.error(f"Error in register_child_name: {e}", exc_info=True)
         try:
-            await update.message.reply_text("Something went wrong. Please try /add_small_human again.")
+            await update.message.reply_text("❌ Something went wrong. Please try /add_small_human again.")
         except:
             pass
         return ConversationHandler.END
@@ -297,7 +298,7 @@ async def process_child_recommendations(update: Update, context: ContextTypes.DE
         if not name:
             logger.error(f"Child name missing for user {user_id}")
             await update.message.reply_text(
-                "Something went wrong. Please try /add_small_human again."
+                "❌ Something went wrong. Please try /add_small_human again."
             )
             return ConversationHandler.END
         
@@ -306,9 +307,9 @@ async def process_child_recommendations(update: Update, context: ContextTypes.DE
         logger.info(f"Child {name} added successfully for guardian {user_id}")
         
         await update.message.reply_text(
-            f"{name} is on the list!\n"
+            f"🎉 {name} is on the list!\n"
             f"Their Secret Santa assignment will come to you.\n\n"
-            f"Adults: {len(data.adults)} · Kids: {len(data.children)}"
+            f"🎅🤶 Adults: {len(data.adults)} · 🧸 Kids: {len(data.children)}"
         )
         
         # Очищаем временные данные
@@ -318,7 +319,7 @@ async def process_child_recommendations(update: Update, context: ContextTypes.DE
     except Exception as e:
         logger.error(f"Error in process_child_recommendations: {e}", exc_info=True)
         try:
-            await update.message.reply_text("Something went wrong. Please try /add_small_human again.")
+            await update.message.reply_text("❌ Something went wrong. Please try /add_small_human again.")
         except:
             pass
         return ConversationHandler.END
@@ -328,33 +329,56 @@ async def list_participants(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Show list of all participants"""
     try:
         if not data.adults and not data.children:
-            await update.message.reply_text("Nobody's on the list yet.")
+            await update.message.reply_text("🎄 Nobody's on the list yet.")
             return
         
-        text = "Who's in?\n\n"
+        text = "🎄 Who's in?\n\n"
         
         if data.adults:
-            text += "Adults:\n"
+            text += "🎅🤶 <b>Adults:</b>\n"
             for i, (uid, adult_data) in enumerate(data.adults.items(), 1):
-                text += f"{i}. {adult_data['name']}\n"
+                text += f"{i}. {escape(adult_data['name'], quote=False)}\n"
             text += "\n"
         
         if data.children:
-            text += "Kids:\n"
+            text += "🧸 <b>Kids:</b>\n"
             for i, child in enumerate(data.children, 1):
                 guardian_data = data.adults.get(child["guardian_id"], {})
                 guardian_name = guardian_data.get("name", "Unknown") if isinstance(guardian_data, dict) else "Unknown"
-                text += f"{i}. {child['name']} (added by {guardian_name})\n"
+                text += f"{i}. {escape(child['name'], quote=False)} (added by {escape(guardian_name, quote=False)})\n"
         
-        text += f"\nAdults: {len(data.adults)} · Kids: {len(data.children)}"
+        text += f"\nTotal: {len(data.adults) + len(data.children)} little and not-so-little Santas."
         
-        await update.message.reply_text(text)
+        await update.message.reply_text(text, parse_mode='HTML')
     except Exception as e:
         logger.error(f"Error in list_participants: {e}", exc_info=True)
         try:
-            await update.message.reply_text("Something went wrong. Please try again.")
+            await update.message.reply_text("❌ Something went wrong. Please try again.")
         except:
             pass
+
+
+def format_assignments(assignments_list: List[Dict]) -> str:
+    """Render the same private assignment message for the draw and /my_mission."""
+    blocks = ["🎄 The names are in!"]
+    for assignment in assignments_list:
+        receiver = assignment["gives_to"]
+        giver_html = escape(assignment["giver_name"], quote=False)
+        receiver_html = escape(receiver, quote=False)
+        is_child = assignment["type"] == "child"
+        recipients = data.children if is_child else data.adults.values()
+        recommendations = next(
+            (person.get("recommendations", "") for person in recipients if person["name"] == receiver),
+            "",
+        )
+        line = f"🎅🤶 <b>{giver_html}</b> is <b>{receiver_html}</b>'s Secret Santa"
+        if recommendations:
+            line += f" (Gift ideas: {escape(recommendations, quote=False)})"
+        if is_child:
+            line += f"\n\n🧸 {receiver_html} is a little Santa without Telegram."
+        blocks.append(line)
+    blocks.append("Happy gift hunting! 🎁")
+    return "\n\n".join(blocks)
 
 
 async def assign(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -387,91 +411,13 @@ async def assign(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Send assignments to all participants
         for uid, assignments_list in data.assignments.items():
             try:
-                if len(assignments_list) == 1:
-                    # Single assignment
-                    assignment = assignments_list[0]
-                    message = (
-                        f"Your Secret Santa 🎁\n\n"
-                        f"{assignment['giver_name']} is buying for:\n"
-                        f"{assignment['gives_to']}"
-                    )
-                    # Добавляем рекомендации, если получатель - взрослый
-                    if assignment['type'] == "adult":
-                        for adult_uid, adult_data in data.adults.items():
-                            if adult_data["name"] == assignment['gives_to']:
-                                recommendations = adult_data.get("recommendations", "")
-                                if recommendations:
-                                    message += f"\n\nGift ideas: {recommendations}"
-                                break
-                    if assignment['type'] == "child":
-                        # Добавляем рекомендации, если получатель - ребенок
-                        for child in data.children:
-                            if child["name"] == assignment['gives_to']:
-                                recommendations = child.get("recommendations", "")
-                                if recommendations:
-                                    message += f"\n\nGift ideas: {recommendations}"
-                                break
-                        message += "\n\nThey're a kid without Telegram."
-                else:
-                    # Multiple assignments (adult + kid/kids)
-                    message = "Your Secret Santa assignments 🎁\n\n"
-                    for assignment in assignments_list:
-                        adult_names = [adult["name"] for adult in data.adults.values()]
-                        if assignment['giver_name'] in adult_names:
-                            # This is an adult assignment
-                            message += f"{assignment['giver_name']} is buying for:\n"
-                            message += f"  {assignment['gives_to']}\n"
-                            
-                            # Находим рекомендации получателя
-                            receiver_recommendations = ""
-                            if assignment['type'] == "adult":
-                                for adult_uid, adult_data in data.adults.items():
-                                    if adult_data["name"] == assignment['gives_to']:
-                                        receiver_recommendations = adult_data.get("recommendations", "")
-                                        break
-                            else:
-                                # Получатель - ребенок
-                                for child in data.children:
-                                    if child["name"] == assignment['gives_to']:
-                                        receiver_recommendations = child.get("recommendations", "")
-                                        break
-                            
-                            if receiver_recommendations:
-                                message += f"  Gift ideas: {receiver_recommendations}\n"
-                            if assignment['type'] == "child":
-                                message += "  They're a kid without Telegram.\n"
-                            message += "\n"
-                        else:
-                            # This is a kid assignment
-                            message += f"{assignment['giver_name']} is buying for:\n"
-                            message += f"  {assignment['gives_to']}\n"
-                            
-                            # Добавляем рекомендации получателя
-                            receiver_recommendations = ""
-                            if assignment['type'] == "adult":
-                                for adult_uid, adult_data in data.adults.items():
-                                    if adult_data["name"] == assignment['gives_to']:
-                                        receiver_recommendations = adult_data.get("recommendations", "")
-                                        break
-                            else:
-                                # Получатель - ребенок
-                                for child in data.children:
-                                    if child["name"] == assignment['gives_to']:
-                                        receiver_recommendations = child.get("recommendations", "")
-                                        break
-                            
-                            if receiver_recommendations:
-                                message += f"  Gift ideas: {receiver_recommendations}\n"
-                            if assignment['type'] == "child":
-                                message += "  They're a kid without Telegram.\n"
-                            message += "\n"
-                
-                await context.bot.send_message(chat_id=uid, text=message)
+                message = format_assignments(assignments_list)
+                await context.bot.send_message(chat_id=uid, text=message, parse_mode='HTML')
             except Exception as e:
                 logger.error(f"Error sending message to user {uid}: {e}")
         
         await update.message.reply_text(
-            f"Names have been drawn.\n"
+            f"🎉 Names have been drawn!\n"
             f"Everyone can check their assignment with /my_mission.\n\n"
             f"Total participants: {total_participants}"
         )
@@ -489,7 +435,7 @@ async def my_assignment(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
         if not data.assigned:
             await update.message.reply_text(
-                "We haven't drawn names yet.\n"
+                "⏳ We haven't drawn names yet.\n"
                 "Check back after the draw."
             )
             return
@@ -504,91 +450,12 @@ async def my_assignment(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
         assignments_list = data.assignments[user_id]
         
-        # Form message
-        if len(assignments_list) == 1:
-            # Single assignment
-            assignment = assignments_list[0]
-            message = (
-                f"Your Secret Santa 🎁\n\n"
-                f"{assignment['giver_name']} is buying for:\n"
-                f"{assignment['gives_to']}"
-            )
-            # Добавляем рекомендации, если получатель - взрослый
-            if assignment['type'] == "adult":
-                for adult_uid, adult_data in data.adults.items():
-                    if adult_data["name"] == assignment['gives_to']:
-                        recommendations = adult_data.get("recommendations", "")
-                        if recommendations:
-                            message += f"\n\nGift ideas: {recommendations}"
-                        break
-            if assignment['type'] == "child":
-                # Добавляем рекомендации, если получатель - ребенок
-                for child in data.children:
-                    if child["name"] == assignment['gives_to']:
-                        recommendations = child.get("recommendations", "")
-                        if recommendations:
-                            message += f"\n\nGift ideas: {recommendations}"
-                        break
-                message += "\n\nThey're a kid without Telegram."
-        else:
-            # Multiple assignments (adult + kid/kids)
-            message = "Your Secret Santa assignments 🎁\n\n"
-            for assignment in assignments_list:
-                adult_names = [adult["name"] for adult in data.adults.values()]
-                if assignment['giver_name'] in adult_names:
-                    # This is an adult assignment
-                    message += f"{assignment['giver_name']} is buying for:\n"
-                    message += f"  {assignment['gives_to']}\n"
-                    
-                    # Находим рекомендации получателя
-                    receiver_recommendations = ""
-                    if assignment['type'] == "adult":
-                        for adult_uid, adult_data in data.adults.items():
-                            if adult_data["name"] == assignment['gives_to']:
-                                receiver_recommendations = adult_data.get("recommendations", "")
-                                break
-                    else:
-                        # Получатель - ребенок
-                        for child in data.children:
-                            if child["name"] == assignment['gives_to']:
-                                receiver_recommendations = child.get("recommendations", "")
-                                break
-                    
-                    if receiver_recommendations:
-                        message += f"  Gift ideas: {receiver_recommendations}\n"
-                    if assignment['type'] == "child":
-                        message += "  They're a kid without Telegram.\n"
-                    message += "\n"
-                else:
-                    # This is a kid assignment
-                    message += f"{assignment['giver_name']} is buying for:\n"
-                    message += f"  {assignment['gives_to']}\n"
-                    
-                    # Добавляем рекомендации получателя
-                    receiver_recommendations = ""
-                    if assignment['type'] == "adult":
-                        for adult_uid, adult_data in data.adults.items():
-                            if adult_data["name"] == assignment['gives_to']:
-                                receiver_recommendations = adult_data.get("recommendations", "")
-                                break
-                    else:
-                        # Получатель - ребенок
-                        for child in data.children:
-                            if child["name"] == assignment['gives_to']:
-                                receiver_recommendations = child.get("recommendations", "")
-                                break
-                    
-                    if receiver_recommendations:
-                        message += f"  Gift ideas: {receiver_recommendations}\n"
-                    if assignment['type'] == "child":
-                        message += "  They're a kid without Telegram.\n"
-                    message += "\n"
-        
-        await update.message.reply_text(message)
+        message = format_assignments(assignments_list)
+        await update.message.reply_text(message, parse_mode='HTML')
     except Exception as e:
         logger.error(f"Error in my_assignment: {e}", exc_info=True)
         try:
-            await update.message.reply_text("Something went wrong. Please try again.")
+            await update.message.reply_text("❌ Something went wrong. Please try again.")
         except:
             pass
 
@@ -627,8 +494,8 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "/start — About MaNYGA\n"
         "/im_in — Join the game\n"
         "/add_small_human — Add a kid without Telegram\n"
-        "/who_are_we — See who's in\n"
-        "/make_it_random — Draw names (admin only)\n"
+        "👀 /who_are_we — See who's in\n"
+        "🎲 /make_it_random — Draw names (admin only)\n"
         "/my_mission — See who you're buying for\n"
         "/reset — Clear the game (admin only)\n"
         "/cancel — Cancel registration\n/help — Show this list\n\n"
