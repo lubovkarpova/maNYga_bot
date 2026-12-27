@@ -1,259 +1,222 @@
-# 📝 Все текстовые сообщения бота MaNYGA
+# MaNYGA 2027 — тексты бота
 
-## 🎁 Команда /start
+Новая редакция текстов для всех команд и состояний. Бюджет, команды и механика игры без изменений. Сообщения в Telegram отправляются обычным текстом.
 
-```
-Hey, {name}! 🎁
+## /start
 
-This is MaNYGA — Secret Santa for people who love giving gifts... and pretending it's anonymous.
+```text
+Hi {name}! 🎄
 
-Here's how it works:
+MaNYGA (Make New Year Great Again) is back. We're doing Secret Santa again this year.
 
-/im_in – I'm playing
-/add_small_human – Add a kid without Telegram
-/who_are_we – See who's in the game
-/make_it_random – Assign gift pairs (admin only)
-/my_mission – Who you're gifting to
-/help – In case you forgot what's going on
+Everyone buys one gift and gets one in return. Kids can join too, even without Telegram. I'll send you your person's name privately once we've drawn names.
 
-🧦 Budget: up to 150₪
-🎯 Goal: no stress, just good surprises
-📦 Rule: give something you'd smile at (or explain later)
-```
+/im_in — Join in
+/add_small_human — Add a kid
+/who_are_we — See who's in
+/make_it_random — Draw names (admin only)
+/my_mission — Find out who you're buying for
+/help — All the commands
 
----
-
-## 📝 Команда /im_in (регистрация взрослого)
-
-### Запрос имени:
-```
-📝 What name should we use? Nicknames are fine. 🤫
+Budget: up to ₪150.
+Keep your person's name a secret until we exchange gifts.
+Happy 2027!
 ```
 
-### Регистрация закрыта:
-```
-❌ Sorry, registration's closed — names have already been matched.
+## /im_in
+
+**Имя**
+```text
+What name should we put on the list? A first name or nickname is fine.
 ```
 
-### Уже зарегистрирован:
-```
-✅ You're already in — registered as: {name}
-```
-
-### Имя слишком короткое:
-```
-❌ That name's a bit too short. Try again?
+**Пожелания**
+```text
+Any gift ideas for your Santa? Tell them a little about what you like, or name something you've had your eye on.
+Happy with a surprise? Just say so.
 ```
 
-### Успешная регистрация:
-```
-✅ Welcome, {name}! You're in.
-Current tally: {count} adults, {count} kids
-```
-
----
-
-## 👶 Команда /add_small_human (добавление ребенка)
-
-### Запрос имени:
-```
-👶 What's the kid's name? We'll handle the rest.
+**Успешная регистрация**
+```text
+You're in, {name}! 🎄
+Adults: {adult_count} · Kids: {kid_count}
 ```
 
-### Регистрация закрыта:
-```
-❌ Too late — the game's already started.
-```
-
-### Имя слишком короткое:
-```
-❌ That name's too short. Give it another shot.
+**Уже зарегистрирован**
+```text
+You're already on the list as {name}.
 ```
 
-### Успешное добавление:
-```
-✅ Got it! {name} is in.
-We'll send you their assignment.
-
-Current tally: {count} adults, {count} kids
+**Регистрация закрыта**
+```text
+We've already drawn names, so registration is closed.
 ```
 
----
+## /add_small_human
 
-## 📋 Команда /who_are_we (список участников)
-
-### Нет участников:
-```
-📋 No one's joined yet. Just us, the silence, and a bot.
+**Имя**
+```text
+What's the kid's name?
 ```
 
-### Список участников:
+**Пожелания**
+```text
+What would they love to get?
+What are they into at the moment? Anything they'd particularly like? 'Surprise me' is fine too.
 ```
-📋 Here's who's playing:
 
-👨‍💼 Adults:
+**Успешная регистрация**
+```text
+{name} is on the list!
+Their Secret Santa assignment will come to you.
+
+Adults: {adult_count} · Kids: {kid_count}
+```
+
+**Регистрация закрыта**
+```text
+We've already drawn names, so it's too late to add anyone.
+```
+
+**Короткое имя (для обеих регистраций)**
+```text
+Could you give me a name with at least two characters?
+```
+
+## /who_are_we
+
+```text
+Who's in?
+
+Adults:
 1. {name}
-2. {name}
-...
 
-👶 Kids:
+Kids:
 1. {name} (added by {guardian_name})
-2. {name} (added by {guardian_name})
-...
 
-Total: {count} adults, {count} kids
+Adults: {adult_count} · Kids: {kid_count}
 ```
 
----
-
-## 🎲 Команда /make_it_random (создание назначений, админ)
-
-### Нет прав:
-```
-❌ This one's for the admin. You know who you are.
+**Пустой список**
+```text
+Nobody's on the list yet.
 ```
 
-### Уже создано:
-```
-⚠️ Assignments are already done.
-Need a reset? Use /reset (admin only).
+## Назначения (/make_it_random и /my_mission)
+
+**Одно назначение**
+```text
+Your Secret Santa 🎁
+
+{giver_name} is buying for:
+{receiver_name}
+
+Gift ideas: {recommendations}
+
+They're a kid without Telegram.
 ```
 
-### Недостаточно участников:
-```
-❌ Need at least 2 people to make this work.
-Otherwise, it's just... gifting to yourself.
-```
+**Несколько назначений**
+```text
+Your Secret Santa assignments 🎁
 
-### Назначение (один взрослый):
-```
-🎅🎁 Your Secret Santa assignment:
+{giver_name} is buying for:
+  {receiver_name}
+  Gift ideas: {recommendations}
 
-You ({giver_name}) are gifting to:
-👤 {receiver_name}
-
-(This is a kid without Telegram)  [if receiver is child]
+{kid_name} is buying for:
+  {receiver_name}
+  Gift ideas: {recommendations}
+  They're a kid without Telegram.
 ```
 
-### Несколько назначений (взрослый + ребёнок):
-```
-🎅🎁 Your Secret Santa assignments:
+Пожелания показываются, если они указаны; примечание о ребёнке — только если получатель ребёнок.
 
-👤 You ({giver_name}) are gifting to:
-   {receiver_name}
+## /make_it_random — сообщения администратору
 
-👶 {kid_name} is gifting to:
-   {receiver_name}
+```text
+Only the admin can draw names.
 ```
 
-### Успешное создание (для админа):
+```text
+We've already drawn names.
+Starting over with /reset will delete registrations and assignments.
 ```
-✅ Assignments sent out!
-Let the mysterious generosity begin.
+
+```text
+We need at least two people to draw names.
+Ask someone else to join first.
+```
+
+```text
+Names have been drawn.
+Everyone can check their assignment with /my_mission.
 
 Total participants: {count}
 ```
 
-### Ошибка:
-```
-❌ Something went wrong during assignments.
-Try again? Or try tea first.
-```
-
----
-
-## 🎯 Команда /my_mission (моё назначение)
-
-### Назначения не созданы:
-```
-⏳ Assignments aren't ready yet.
-Waiting on the admin to hit the button.
+```text
+Couldn't draw names.
+Please try again.
 ```
 
-### Нет назначения:
-```
-❌ You don't seem to be in the game.
-Try /im_in first.
-```
+## /my_mission — до жеребьёвки
 
-### Одно назначение:
-```
-🎅🎁 Your Secret Santa assignment:
-
-You ({giver_name}) are gifting to:
-👤 {receiver_name}
-
-(This is a kid without Telegram)  [if receiver is child]
+```text
+We haven't drawn names yet.
+Check back after the draw.
 ```
 
-### Несколько назначений:
-```
-🎅🎁 Your Secret Santa assignments:
-
-👤 You ({giver_name}) are gifting to:
-   {receiver_name}
-
-👶 {kid_name} is gifting to:
-   {receiver_name}
+```text
+You're not on the list yet.
+Use /im_in to join.
 ```
 
----
+## /reset
 
-## 🔄 Команда /reset (сброс данных, админ)
-
-### Нет прав:
-```
-❌ Only admins can do this. Democracy is limited here.
+```text
+Only the admin can reset the game.
 ```
 
-### Успешный сброс:
-```
-✅ Everything's been wiped.
-Fresh start, clean slate, empty list.
-```
-
----
-
-## ❌ Команда /cancel (отмена)
-
-```
-❌ Got it. Canceled.
-Sometimes giving up is also a choice.
+```text
+All registrations and assignments have been cleared.
+The list is open again.
 ```
 
----
+## /cancel
 
-## 📖 Команда /help (справка)
-
-```
-📖 Commands overview:
-
-/start – Start the bot
-/im_in – Join the game
-/add_small_human – Add a child (no Telegram needed)
-/who_are_we – View all participants
-/make_it_random – Assign gift pairs (admin only)
-/my_mission – See who you're buying for
-/reset – Reset everything (admin only)
-/help – You're here
-
-💡 Note: Kids without Telegram can still play — just register them, and their assignment will go to the adult who added them.
+```text
+No problem. Canceled.
 ```
 
----
+## /help
 
-## 📝 Примечания
+```text
+Here's how to play:
 
-- `{name}` - имя пользователя (из Telegram)
-- `{giver_name}` - имя того, кто дарит подарок
-- `{receiver_name}` - имя того, кому дарят подарок
-- `{count}` - количество участников
-- `{guardian_name}` - имя опекуна ребенка
+/start — About MaNYGA
+/im_in — Join the game
+/add_small_human — Add a kid without Telegram
+/who_are_we — See who's in
+/make_it_random — Draw names (admin only)
+/my_mission — See who you're buying for
+/reset — Clear the game (admin only)
+/cancel — Cancel registration
+/help — Show this list
 
----
+If you're adding kids, you'll get their assignments in this chat too.
+```
 
-## 🎨 Стиль сообщений
+## Ошибки
 
-- Используются эмодзи для визуального разделения
-- Тон: дружелюбный, неформальный, с юмором
-- Форматирование: Markdown (для /start используется parse_mode='Markdown')
+```text
+Something went wrong. Please try again.
+```
+
+```text
+Something went wrong. Please try /im_in again.
+```
+
+```text
+Something went wrong. Please try /add_small_human again.
+```
